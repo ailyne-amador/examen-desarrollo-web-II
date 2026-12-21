@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.ipss.examen.dto.request.LaminaColeccionRequest;
 import com.ipss.examen.dto.request.LaminaRequest;
+import com.ipss.examen.dto.request.LoteLaminasRequest;
 import com.ipss.examen.dto.response.LaminaResponse;
 import com.ipss.examen.service.LaminaService;
 import jakarta.validation.Valid;
@@ -31,6 +32,13 @@ public class LaminaController {
     @ResponseStatus(HttpStatus.CREATED)
     public LaminaResponse crear(@PathVariable Long albumId, @Valid @RequestBody LaminaRequest request) {
         return laminaService.crear(albumId, request);
+    }
+
+    @PostMapping("/albumes/{albumId}/laminas/lote")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<LaminaResponse> crearLote(
+            @PathVariable Long albumId, @Valid @RequestBody LoteLaminasRequest request) {
+        return laminaService.crearLote(albumId, request);
     }
 
     @GetMapping("/albumes/{albumId}/laminas")

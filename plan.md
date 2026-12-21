@@ -277,9 +277,9 @@ Las respuestas de lámina incluyen `tieneImagen`. La carga masiva recibe solo da
 **Commit sugerido:** `feat(imagen): agregar subida de imágenes de láminas`
 
 ### Fase 7: Carga masiva
-- [ ] `LoteLaminasRequest` con `@NotEmpty`, máximo 1000 y `List<@NotNull @Valid LaminaRequest>`.
-- [ ] Validar duplicados dentro del lote y contra la BD.
-- [ ] Validar que el lote no supere el total del álbum.
+- [x] `LoteLaminasRequest` con `@NotEmpty`, máximo 1000 y `List<@NotNull @Valid LaminaRequest>`.
+- [x] Validar duplicados dentro del lote y contra la BD.
+- [x] Validar que el lote no supere el total del álbum.
 
 **Pruebas:** lote válido, lote vacío, duplicados, exceso y rollback completo.
 **Commit sugerido:** `feat(lamina): agregar carga masiva de láminas`

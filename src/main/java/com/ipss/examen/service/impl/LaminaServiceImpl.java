@@ -1,11 +1,13 @@
 package com.ipss.examen.service.impl;
 
-import java.util.List;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import com.ipss.examen.dto.request.LaminaColeccionRequest;
 import com.ipss.examen.dto.request.LaminaRequest;
+import com.ipss.examen.dto.request.LoteLaminasRequest;
 import com.ipss.examen.dto.response.LaminaResponse;
 import com.ipss.examen.exception.RecursoNoEncontradoException;
 import com.ipss.examen.exception.ReglaNegocioException;
@@ -41,6 +43,32 @@ public class LaminaServiceImpl implements LaminaService {
 
         Lamina lamina = laminaRepository.saveAndFlush(laminaMapper.toEntity(album, request));
         return laminaMapper.toResponse(lamina, false);
+    }
+
+    @Override
+    public List<LaminaResponse> crearLote(Long albumId, LoteLaminasRequest request) {
+        Album album = albumRepository.findByIdForUpdate(albumId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("El álbum con id " + albumId + " no existe"));
+        if (laminaRepository.countByAlbum_Id(albumId) + request.laminas().size() > album.getTotalLaminas()) {
+            throw new ReglaNegocioException("El álbum ya no tiene espacio para todas las láminas del lote");
+        }
+
+        Set<String> numeros = new HashSet<>(request.laminas().size());
+        for (LaminaRequest lamina : request.laminas()) {
+            if (!numeros.add(lamina.numero().toLowerCase(Locale.ROOT))) {
+                throw new ReglaNegocioException("El lote contiene números de lámina duplicados");
+            }
+        }
+        if (!laminaRepository.findExistingNumbers(albumId, numeros).isEmpty()) {
+            throw new ReglaNegocioException("Una o más láminas del lote ya existen en el álbum");
+        }
+
+        List<Lamina> nuevas = request.laminas().stream()
+                .map(lamina -> laminaMapper.toEntity(album, lamina))
+                .toList();
+        return laminaRepository.saveAllAndFlush(nuevas).stream()
+                .map(lamina -> laminaMapper.toResponse(lamina, false))
+                .toList();
     }
 
     @Override

@@ -14,9 +14,14 @@ public record LaminaRequest(
         String nombre,
         @Size(max = 50, message = "La rareza no puede superar 50 caracteres")
         String rareza,
-        boolean obtenida,
+        Boolean obtenida,
         @Min(value = 0, message = "La cantidad de repetidas no puede ser negativa")
-        int cantidadRepetidas) {
+        Integer cantidadRepetidas) {
+
+    public LaminaRequest {
+        obtenida = Boolean.TRUE.equals(obtenida);
+        cantidadRepetidas = cantidadRepetidas == null ? 0 : cantidadRepetidas;
+    }
 
     @AssertTrue(message = "Si la lámina no está obtenida, la cantidad de repetidas debe ser 0")
     public boolean isColeccionValida() {

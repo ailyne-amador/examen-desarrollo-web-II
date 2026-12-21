@@ -15,6 +15,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.StringJoiner;
 
 import com.ipss.examen.model.Album;
 import com.ipss.examen.model.Lamina;
@@ -247,6 +248,119 @@ class LaminaControllerTest {
             inicio.countDown();
             executor.shutdownNow();
         }
+
+        assertEquals(1, laminas.countByAlbum_Id(album.getId()));
+    }
+
+    @Test
+    void createsLaminasInBatch() throws Exception {
+        Album album = crearAlbum("Carga masiva válida", 2);
+
+        mockMvc.perform(post("/api/albumes/{albumId}/laminas/lote", album.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"laminas":[
+                                  {"numero":"ARG1","nombre":"Escudo"},
+                                  {"numero":"ARG2","nombre":"Portero","obtenida":true,
+                                   "cantidadRepetidas":1}
+                                ]}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].numero").value("ARG1"))
+                .andExpect(jsonPath("$[0].obtenida").value(false))
+                .andExpect(jsonPath("$[0].cantidadRepetidas").value(0))
+                .andExpect(jsonPath("$[1].numero").value("ARG2"));
+
+        assertEquals(2, laminas.countByAlbum_Id(album.getId()));
+    }
+
+    @Test
+    void rejectsEmptyBatchesNullItemsAndInvalidLaminas() throws Exception {
+        Album album = crearAlbum("Lote inválido", 5);
+
+        mockMvc.perform(post("/api/albumes/{albumId}/laminas/lote", album.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"laminas\":[]}"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/albumes/{albumId}/laminas/lote", album.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"laminas\":[null]}"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/albumes/{albumId}/laminas/lote", album.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"laminas":[{"numero":"ARG1","nombre":""}]}
+                                """))
+                .andExpect(status().isBadRequest());
+
+        assertEquals(0, laminas.countByAlbum_Id(album.getId()));
+    }
+
+    @Test
+    void rejectsBatchesLargerThan1000Laminas() throws Exception {
+        Album album = crearAlbum("Lote sobre el límite", 1001);
+        StringJoiner request = new StringJoiner(",", "{\"laminas\":[", "]}");
+        for (int numero = 0; numero < 1001; numero++) {
+            request.add("{\"numero\":\"ARG" + numero + "\",\"nombre\":\"Lámina\"}");
+        }
+
+        mockMvc.perform(post("/api/albumes/{albumId}/laminas/lote", album.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request.toString()))
+                .andExpect(status().isBadRequest());
+        assertEquals(0, laminas.countByAlbum_Id(album.getId()));
+    }
+
+    @Test
+    void rejectsDuplicateNumbersWithinBatch() throws Exception {
+        Album album = crearAlbum("Duplicados en lote", 5);
+
+        mockMvc.perform(post("/api/albumes/{albumId}/laminas/lote", album.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"laminas":[
+                                  {"numero":"ARG1","nombre":"Escudo"},
+                                  {"numero":"arg1","nombre":"Escudo duplicado"}
+                                ]}
+                                """))
+                .andExpect(status().isConflict());
+
+        assertEquals(0, laminas.countByAlbum_Id(album.getId()));
+    }
+
+    @Test
+    void rejectsExistingNumbersWithoutPersistingAnyPartOfBatch() throws Exception {
+        Album album = crearAlbum("Duplicados existentes", 5);
+        crearLamina(album, "ARG1", "Escudo existente");
+
+        mockMvc.perform(post("/api/albumes/{albumId}/laminas/lote", album.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"laminas":[
+                                  {"numero":"ARG2","nombre":"Nueva"},
+                                  {"numero":"arg1","nombre":"Duplicada"}
+                                ]}
+                                """))
+                .andExpect(status().isConflict());
+
+        assertEquals(1, laminas.countByAlbum_Id(album.getId()));
+    }
+
+    @Test
+    void rejectsBatchThatExceedsAlbumCapacityWithoutPartialCreation() throws Exception {
+        Album album = crearAlbum("Capacidad del lote", 2);
+        crearLamina(album, "ARG0", "Existente");
+
+        mockMvc.perform(post("/api/albumes/{albumId}/laminas/lote", album.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"laminas":[
+                                  {"numero":"ARG1","nombre":"Nueva 1"},
+                                  {"numero":"ARG2","nombre":"Nueva 2"}
+                                ]}
+                                """))
+                .andExpect(status().isConflict());
 
         assertEquals(1, laminas.countByAlbum_Id(album.getId()));
     }
