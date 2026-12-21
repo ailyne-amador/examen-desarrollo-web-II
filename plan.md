@@ -242,11 +242,11 @@ Las respuestas de lámina incluyen `tieneImagen`. La carga masiva recibe solo da
 **Commit sugerido:** `feat(modelo): agregar entidades, migraciones y auditoría`
 
 ### Fase 3: DTOs y manejo de excepciones
-- [ ] Records de request y response, con Bean Validation y mensajes en español.
-- [ ] `@AssertTrue` para la regla 4.
-- [ ] `RecursoNoEncontradoException` y `ReglaNegocioException`.
-- [ ] `GlobalExceptionHandler` (`@RestControllerAdvice`) que extienda `ResponseEntityExceptionHandler`.
-- [ ] Cubrir: validación y JSON mal formado (400), no encontrado (404), conflicto y `DataIntegrityViolationException` (409), error inesperado (500, sin stacktrace).
+- [x] Records de request y response, con Bean Validation y mensajes en español.
+- [x] `@AssertTrue` para la regla 4.
+- [x] `RecursoNoEncontradoException` y `ReglaNegocioException`.
+- [x] `GlobalExceptionHandler` (`@RestControllerAdvice`) que extienda `ResponseEntityExceptionHandler`.
+- [x] Cubrir: validación y JSON mal formado (400), no encontrado (404), conflicto y `DataIntegrityViolationException` (409), error inesperado (500, sin stacktrace).
 
 **Commit sugerido:** `feat(errores): agregar dtos, validaciones y manejo de excepciones`
 
