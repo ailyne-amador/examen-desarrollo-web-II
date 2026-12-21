@@ -35,6 +35,11 @@ API REST para gestionar álbumes y sus láminas, y seguir el progreso de la cole
 - `docker compose up -d` levanta la base de datos.
 - El volumen conserva los datos y las imágenes. `docker compose down -v` los **borra**.
 
+### Maven Wrapper en Windows/Git Bash
+
+- Si `./mvnw` termina con `HOME: unbound variable`, Git Bash no tiene `HOME` definida. Antes de ejecutar Maven, define `HOME` solo en esa terminal: `export HOME="$(cygpath -u "$USERPROFILE")"`.
+- Para un solo comando: `HOME="$(cygpath -u "$USERPROFILE")" ./mvnw clean verify`. No la fijes globalmente en Windows.
+
 ### Dependencias (sin fijar versiones: las gestiona Spring Boot)
 
 - `spring-boot-starter-webmvc`
@@ -57,7 +62,7 @@ API REST para gestionar álbumes y sus láminas, y seguir el progreso de la cole
 ## 3. Arquitectura
 
 ```
-src/main/java/cl/ailyne/albumes/
+src/main/java/com/ipss/examen/
 ├── config/          # Auditoría
 ├── controller/
 ├── dto/request/
@@ -223,15 +228,15 @@ Las respuestas de lámina incluyen `tieneImagen`. La carga masiva recibe solo da
 **Commit sugerido:** `chore: configurar proyecto base con spring boot y mysql`
 
 ### Fase 2: Modelo, migraciones y auditoría
-- [ ] Entidades `Album` y `Lamina`, y sus repositorios.
-- [ ] Clase base `@MappedSuperclass` con `createdAt` y `updatedAt`, anotada con `@Audited`.
-- [ ] `@EnableJpaAuditing` en una clase de `config` (no en la clase principal, para no romper `@WebMvcTest`).
-- [ ] `@Audited` en ambas entidades.
-- [ ] Entidad de revisión propia (`revisiones`) con id `IDENTITY` y marca de tiempo.
-- [ ] `V1__crear_tablas.sql`: `albumes`, `laminas`, `revisiones`, `albumes_aud` y `laminas_aud`.
-- [ ] En las tablas `_aud`: clave `(id, rev)`, `rev` BIGINT y `revtype` TINYINT.
-- [ ] Propiedades Envers: `store_data_at_delete=true` y `revision_on_collection_change=false`.
-- [ ] Borrar láminas mediante JPA (cascade y `orphanRemoval`). No usar `ON DELETE CASCADE` ni borrados masivos por JPQL, porque Envers no los registra.
+- [x] Entidades `Album` y `Lamina`, y sus repositorios.
+- [x] Clase base `@MappedSuperclass` con `createdAt` y `updatedAt`, anotada con `@Audited`.
+- [x] `@EnableJpaAuditing` en una clase de `config` (no en la clase principal, para no romper `@WebMvcTest`).
+- [x] `@Audited` en ambas entidades.
+- [x] Entidad de revisión propia (`revisiones`) con id `IDENTITY` y marca de tiempo.
+- [x] `V1__crear_tablas.sql`: `albumes`, `laminas`, `revisiones`, `albumes_aud` y `laminas_aud`.
+- [x] En las tablas `_aud`: clave `(id, rev)`, `rev` BIGINT y `revtype` TINYINT.
+- [x] Propiedades Envers: `store_data_at_delete=true` y `revision_on_collection_change=false`.
+- [x] Borrar láminas mediante JPA (cascade y `orphanRemoval`). No usar `ON DELETE CASCADE` ni borrados masivos por JPQL, porque Envers no los registra.
 
 **Pruebas:** fechas automáticas, restricción única y creación de revisiones al insertar, modificar y borrar.
 **Commit sugerido:** `feat(modelo): agregar entidades, migraciones y auditoría`
