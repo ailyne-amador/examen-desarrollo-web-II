@@ -251,8 +251,8 @@ Las respuestas de lámina incluyen `tieneImagen`. La carga masiva recibe solo da
 **Commit sugerido:** `feat(errores): agregar dtos, validaciones y manejo de excepciones`
 
 ### Fase 4: CRUD de álbumes
-- [ ] Mapper, interfaz, implementación y controller.
-- [ ] Regla 7.
+- [x] Mapper, interfaz, implementación y controller.
+- [x] Regla 7.
 
 **Pruebas:** cada endpoint en éxito, 400 y 404.
 **Commit sugerido:** `feat(album): implementar crud de álbumes`
