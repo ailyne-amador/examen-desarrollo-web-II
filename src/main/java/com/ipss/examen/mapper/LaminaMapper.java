@@ -34,7 +34,7 @@ public class LaminaMapper {
         lamina.setCantidadRepetidas(request.cantidadRepetidas());
     }
 
-    public LaminaResponse toResponse(Lamina lamina) {
+    public LaminaResponse toResponse(Lamina lamina, boolean tieneImagen) {
         return new LaminaResponse(
                 lamina.getId(),
                 lamina.getAlbum().getId(),
@@ -43,6 +43,7 @@ public class LaminaMapper {
                 lamina.getRareza(),
                 lamina.isObtenida(),
                 lamina.getCantidadRepetidas(),
+                tieneImagen,
                 lamina.getCreatedAt(),
                 lamina.getUpdatedAt());
     }

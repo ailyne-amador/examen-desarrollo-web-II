@@ -10,6 +10,7 @@ public record LaminaResponse(
         String rareza,
         boolean obtenida,
         int cantidadRepetidas,
+        boolean tieneImagen,
         Instant createdAt,
         Instant updatedAt) {
 }

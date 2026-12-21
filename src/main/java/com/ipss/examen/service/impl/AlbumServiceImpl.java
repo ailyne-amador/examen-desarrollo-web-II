@@ -8,8 +8,10 @@ import com.ipss.examen.exception.RecursoNoEncontradoException;
 import com.ipss.examen.exception.ReglaNegocioException;
 import com.ipss.examen.mapper.AlbumMapper;
 import com.ipss.examen.model.Album;
+import com.ipss.examen.model.LaminaImagen;
 import com.ipss.examen.repository.AlbumRepository;
 import com.ipss.examen.repository.LaminaRepository;
+import com.ipss.examen.repository.LaminaImagenRepository;
 import com.ipss.examen.service.AlbumService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,6 +24,7 @@ public class AlbumServiceImpl implements AlbumService {
 
     private final AlbumRepository albumRepository;
     private final LaminaRepository laminaRepository;
+    private final LaminaImagenRepository laminaImagenRepository;
     private final AlbumMapper albumMapper;
 
     @Override
@@ -58,7 +61,13 @@ public class AlbumServiceImpl implements AlbumService {
 
     @Override
     public void eliminar(Long id) {
-        albumRepository.delete(buscarPorId(id));
+        Album album = buscarPorId(id);
+        List<LaminaImagen> imagenes = laminaImagenRepository.findAllByLamina_Album_Id(id);
+        if (!imagenes.isEmpty()) {
+            laminaImagenRepository.deleteAll(imagenes);
+            laminaImagenRepository.flush();
+        }
+        albumRepository.delete(album);
     }
 
     private Album buscarPorIdParaActualizar(Long id) {

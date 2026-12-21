@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 @RestControllerAdvice
 @Slf4j
@@ -36,6 +37,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleReglaNegocio(
             ReglaNegocioException ex, HttpServletRequest request) {
         return respuesta(HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(ImagenInvalidaException.class)
+    public ResponseEntity<ApiErrorResponse> handleImagenInvalida(
+            ImagenInvalidaException ex, HttpServletRequest request) {
+        return respuesta(ex.getStatus(), ex.getMessage(), request);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
@@ -71,6 +78,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return handleExceptionInternal(ex, body, headers, status, request);
     }
 
+    @Override
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(
+            MaxUploadSizeExceededException ex,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+        ApiErrorResponse body = error(
+                status, "El archivo supera el tamaño máximo permitido", path(request), Map.of());
+        return handleExceptionInternal(ex, body, headers, status, request);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleErrorInesperado(
             Exception ex, HttpServletRequest request) {
@@ -79,7 +97,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private ResponseEntity<ApiErrorResponse> respuesta(
-            HttpStatus status, String mensaje, HttpServletRequest request) {
+            HttpStatusCode status, String mensaje, HttpServletRequest request) {
         return ResponseEntity.status(status).body(error(status, mensaje, request.getRequestURI(), Map.of()));
     }
 

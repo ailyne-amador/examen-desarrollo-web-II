@@ -1,6 +1,8 @@
 package com.ipss.examen.service.impl;
 
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 import com.ipss.examen.dto.request.LaminaColeccionRequest;
 import com.ipss.examen.dto.request.LaminaRequest;
@@ -12,6 +14,7 @@ import com.ipss.examen.model.Album;
 import com.ipss.examen.model.Lamina;
 import com.ipss.examen.repository.AlbumRepository;
 import com.ipss.examen.repository.LaminaRepository;
+import com.ipss.examen.repository.LaminaImagenRepository;
 import com.ipss.examen.service.LaminaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -24,6 +27,7 @@ public class LaminaServiceImpl implements LaminaService {
 
     private final AlbumRepository albumRepository;
     private final LaminaRepository laminaRepository;
+    private final LaminaImagenRepository laminaImagenRepository;
     private final LaminaMapper laminaMapper;
 
     @Override
@@ -36,7 +40,7 @@ public class LaminaServiceImpl implements LaminaService {
         }
 
         Lamina lamina = laminaRepository.saveAndFlush(laminaMapper.toEntity(album, request));
-        return laminaMapper.toResponse(lamina);
+        return laminaMapper.toResponse(lamina, false);
     }
 
     @Override
@@ -45,15 +49,19 @@ public class LaminaServiceImpl implements LaminaService {
         if (!albumRepository.existsById(albumId)) {
             throw new RecursoNoEncontradoException("El álbum con id " + albumId + " no existe");
         }
-        return laminaRepository.findAllByAlbum_Id(albumId).stream()
-                .map(laminaMapper::toResponse)
+        List<Lamina> laminasDelAlbum = laminaRepository.findAllByAlbum_Id(albumId);
+        Set<Long> conImagen = new HashSet<>(
+                laminaImagenRepository.findLaminaIdsWithImagesByAlbumId(albumId));
+        return laminasDelAlbum.stream()
+                .map(lamina -> laminaMapper.toResponse(lamina, conImagen.contains(lamina.getId())))
                 .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public LaminaResponse obtenerPorId(Long id) {
-        return laminaMapper.toResponse(buscarPorId(id));
+        Lamina lamina = buscarPorId(id);
+        return laminaMapper.toResponse(lamina, laminaImagenRepository.existsByLamina_Id(id));
     }
 
     @Override
@@ -61,19 +69,26 @@ public class LaminaServiceImpl implements LaminaService {
         Lamina lamina = buscarPorId(id);
         validarNumeroDisponible(lamina.getAlbum().getId(), request.numero(), id);
         laminaMapper.updateEntity(lamina, request);
-        return laminaMapper.toResponse(laminaRepository.saveAndFlush(lamina));
+        return laminaMapper.toResponse(
+                laminaRepository.saveAndFlush(lamina), laminaImagenRepository.existsByLamina_Id(id));
     }
 
     @Override
     public LaminaResponse actualizarColeccion(Long id, LaminaColeccionRequest request) {
         Lamina lamina = buscarPorId(id);
         laminaMapper.updateColeccion(lamina, request);
-        return laminaMapper.toResponse(laminaRepository.saveAndFlush(lamina));
+        return laminaMapper.toResponse(
+                laminaRepository.saveAndFlush(lamina), laminaImagenRepository.existsByLamina_Id(id));
     }
 
     @Override
     public void eliminar(Long id) {
-        laminaRepository.delete(buscarPorId(id));
+        Lamina lamina = buscarPorId(id);
+        laminaImagenRepository.findByLamina_Id(id).ifPresent(imagen -> {
+            laminaImagenRepository.delete(imagen);
+            laminaImagenRepository.flush();
+        });
+        laminaRepository.delete(lamina);
     }
 
     private void validarNumeroDisponible(Long albumId, String numero, Long laminaId) {

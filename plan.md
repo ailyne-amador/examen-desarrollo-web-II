@@ -265,13 +265,13 @@ Las respuestas de lámina incluyen `tieneImagen`. La carga masiva recibe solo da
 **Commit sugerido:** `feat(lamina): implementar crud de láminas`
 
 ### Fase 6: Imágenes de láminas
-- [ ] `V2__crear_imagenes.sql`: `lamina_imagenes` y `lamina_imagenes_aud` (sin la columna `datos`).
-- [ ] Entidad, repositorio, service, implementación y endpoints `multipart/form-data`.
-- [ ] `spring.servlet.multipart.max-file-size=5MB`, `max-request-size=6MB` y `server.tomcat.max-swallow-size=10MB` (para que Postman reciba el 413 y no un corte de conexión).
-- [ ] Manejar 413 y 415 en el `GlobalExceptionHandler`.
-- [ ] `GET` devuelve los bytes con su `Content-Type`; 404 si no hay imagen.
-- [ ] `tieneImagen` se calcula sin cargar los bytes.
-- [ ] Reglas 9 a 11. Borrar las imágenes antes que sus láminas.
+- [x] `V2__crear_imagenes.sql`: `lamina_imagenes` y `lamina_imagenes_aud` (sin la columna `datos`).
+- [x] Entidad, repositorio, service, implementación y endpoints `multipart/form-data`.
+- [x] `spring.servlet.multipart.max-file-size=5MB`, `max-request-size=6MB` y `server.tomcat.max-swallow-size=10MB` (para que Postman reciba el 413 y no un corte de conexión).
+- [x] Manejar 413 y 415 en el `GlobalExceptionHandler`.
+- [x] `GET` devuelve los bytes con su `Content-Type`; 404 si no hay imagen.
+- [x] `tieneImagen` se calcula sin cargar los bytes.
+- [x] Reglas 9 a 11. Borrar las imágenes antes que sus láminas.
 
 **Pruebas:** subir, reemplazar, descargar (mismos bytes), eliminar, formato inválido, archivo falso renombrado, exceso de tamaño y borrado en cascada de lámina y álbum.
 **Commit sugerido:** `feat(imagen): agregar subida de imágenes de láminas`
