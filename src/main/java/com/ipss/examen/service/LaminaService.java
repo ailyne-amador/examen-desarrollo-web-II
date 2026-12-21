@@ -1,0 +1,22 @@
+package com.ipss.examen.service;
+
+import java.util.List;
+
+import com.ipss.examen.dto.request.LaminaColeccionRequest;
+import com.ipss.examen.dto.request.LaminaRequest;
+import com.ipss.examen.dto.response.LaminaResponse;
+
+public interface LaminaService {
+
+    LaminaResponse crear(Long albumId, LaminaRequest request);
+
+    List<LaminaResponse> listarPorAlbum(Long albumId);
+
+    LaminaResponse obtenerPorId(Long id);
+
+    LaminaResponse actualizar(Long id, LaminaRequest request);
+
+    LaminaResponse actualizarColeccion(Long id, LaminaColeccionRequest request);
+
+    void eliminar(Long id);
+}

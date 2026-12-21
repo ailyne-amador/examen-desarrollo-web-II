@@ -133,6 +133,25 @@ class AlbumControllerTest {
     }
 
     @Test
+    void rejectsLoweringTotalBelowRegisteredLaminas() throws Exception {
+        Album album = albumes.saveAndFlush(Album.builder()
+                .nombre("Álbum con láminas")
+                .totalLaminas(3)
+                .build());
+        laminas.saveAndFlush(Lamina.builder().album(album).numero("ARG1").nombre("Escudo").build());
+        laminas.saveAndFlush(Lamina.builder().album(album).numero("ARG2").nombre("Portero").build());
+
+        mockMvc.perform(put("/api/albumes/{id}", album.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nombre":"Álbum con láminas","totalLaminas":1}
+                                """))
+                .andExpect(status().isConflict());
+
+        assertTrue(albumes.findById(album.getId()).orElseThrow().getTotalLaminas() == 3);
+    }
+
+    @Test
     void deletesAlbumAndItsLaminas() throws Exception {
         Album album = crearAlbum("Álbum para eliminar");
         Lamina lamina = laminas.saveAndFlush(Lamina.builder()

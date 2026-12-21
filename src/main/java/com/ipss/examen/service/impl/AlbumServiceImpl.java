@@ -5,9 +5,11 @@ import java.util.List;
 import com.ipss.examen.dto.request.AlbumRequest;
 import com.ipss.examen.dto.response.AlbumResponse;
 import com.ipss.examen.exception.RecursoNoEncontradoException;
+import com.ipss.examen.exception.ReglaNegocioException;
 import com.ipss.examen.mapper.AlbumMapper;
 import com.ipss.examen.model.Album;
 import com.ipss.examen.repository.AlbumRepository;
+import com.ipss.examen.repository.LaminaRepository;
 import com.ipss.examen.service.AlbumService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AlbumServiceImpl implements AlbumService {
 
     private final AlbumRepository albumRepository;
+    private final LaminaRepository laminaRepository;
     private final AlbumMapper albumMapper;
 
     @Override
@@ -43,7 +46,12 @@ public class AlbumServiceImpl implements AlbumService {
 
     @Override
     public AlbumResponse actualizar(Long id, AlbumRequest request) {
-        Album album = buscarPorId(id);
+        Album album = buscarPorIdParaActualizar(id);
+        long laminasRegistradas = laminaRepository.countByAlbum_Id(id);
+        if (request.totalLaminas() < laminasRegistradas) {
+            throw new ReglaNegocioException(
+                    "El total de láminas no puede ser menor que las láminas registradas");
+        }
         albumMapper.updateEntity(album, request);
         return albumMapper.toResponse(albumRepository.saveAndFlush(album));
     }
@@ -51,6 +59,11 @@ public class AlbumServiceImpl implements AlbumService {
     @Override
     public void eliminar(Long id) {
         albumRepository.delete(buscarPorId(id));
+    }
+
+    private Album buscarPorIdParaActualizar(Long id) {
+        return albumRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("El álbum con id " + id + " no existe"));
     }
 
     private Album buscarPorId(Long id) {

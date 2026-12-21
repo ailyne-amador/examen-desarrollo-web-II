@@ -258,8 +258,8 @@ Las respuestas de lámina incluyen `tieneImagen`. La carga masiva recibe solo da
 **Commit sugerido:** `feat(album): implementar crud de álbumes`
 
 ### Fase 5: CRUD de láminas
-- [ ] Crear, listar, obtener, actualizar, eliminar y `PATCH` de colección.
-- [ ] Reglas 1 a 5 y 8. Bloquear el álbum al agregar láminas para respetar el total ante peticiones simultáneas.
+- [x] Crear, listar, obtener, actualizar, eliminar y `PATCH` de colección.
+- [x] Reglas 1 a 5 y 8. Bloquear el álbum al agregar láminas para respetar el total ante peticiones simultáneas.
 
 **Pruebas:** cada endpoint y cada regla, incluidos los casos límite (álbum lleno, número repetido).
 **Commit sugerido:** `feat(lamina): implementar crud de láminas`
