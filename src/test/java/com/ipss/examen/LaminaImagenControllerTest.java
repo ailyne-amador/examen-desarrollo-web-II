@@ -121,6 +121,20 @@ class LaminaImagenControllerTest {
     }
 
     @Test
+    void rechazaLaminaInexistenteEnLosEndpointsDeImagen() throws Exception {
+        Long laminaId = 999999L;
+        MockMultipartFile archivo = new MockMultipartFile(
+                "archivo", "foto.jpg", MediaType.IMAGE_JPEG_VALUE, JPEG);
+
+        mockMvc.perform(solicitudSubida(laminaId, archivo))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/laminas/{id}/imagen", laminaId))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/laminas/{id}/imagen", laminaId))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void eliminaLaImagenAlEliminarLaLaminaOElAlbum() throws Exception {
         LaminaFixture lamina = crearLamina();
         mockMvc.perform(solicitudSubida(lamina.laminaId(),

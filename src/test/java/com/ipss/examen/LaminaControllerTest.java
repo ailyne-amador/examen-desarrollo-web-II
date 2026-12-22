@@ -119,6 +119,20 @@ class LaminaControllerTest {
     }
 
     @Test
+    void rejectsInvalidLaminaUpdate() throws Exception {
+        Album album = crearAlbum("Actualización inválida", 5);
+        Lamina lamina = crearLamina(album, "ARG1", "Escudo");
+
+        mockMvc.perform(put("/api/laminas/{id}", lamina.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"numero":"ARG1","nombre":" "}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.nombre").value("El nombre es obligatorio"));
+    }
+
+    @Test
     void rejectsCreatingLaminaWhenAlbumIsFull() throws Exception {
         Album album = crearAlbum("Álbum lleno", 1);
 
@@ -193,6 +207,14 @@ class LaminaControllerTest {
     void returnsNotFoundForMissingAlbumAndLamina() throws Exception {
         Long idInexistente = 999999L;
         assertEquals(404, crearLaminaPorApi(idInexistente, "ARG1"));
+
+        mockMvc.perform(post("/api/albumes/{albumId}/laminas/lote", idInexistente)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"laminas":[{"numero":"ARG1","nombre":"Escudo"}]}
+                                """))
+                .andExpect(status().isNotFound());
+
 
         mockMvc.perform(get("/api/albumes/{albumId}/laminas", idInexistente))
                 .andExpect(status().isNotFound());

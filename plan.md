@@ -300,9 +300,9 @@ Las respuestas de lámina incluyen `tieneImagen`. La carga masiva recibe solo da
 **Commit sugerido:** `feat(auditoria): exponer historial de cambios`
 
 ### Fase 10: Verificación final
-- [ ] Prueba de integración del flujo completo: crear álbum → cargar lote → subir imagen → marcar obtenidas → consultar progreso → eliminar.
-- [ ] Revisar que los 20 endpoints tengan prueba de éxito y de error cuando aplique.
-- [ ] Mostrar una tabla endpoint → pruebas.
+- [x] Prueba de integración del flujo completo: crear álbum → cargar lote → subir imagen → marcar obtenidas → consultar progreso → eliminar.
+- [x] Revisar que los 20 endpoints tengan prueba de éxito y de error cuando aplique.
+- [x] Mostrar una tabla endpoint → pruebas.
 
 **Commit sugerido:** `test: completar pruebas de integración`
 
