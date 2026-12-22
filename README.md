@@ -1,5 +1,6 @@
 # API REST de Álbumes y Láminas
 
+API para registrar álbumes, sus láminas, el progreso de una colección y el historial de cambios. No incluye frontend ni autenticación. Se consume por HTTP.
 
 ## Requisitos
 
