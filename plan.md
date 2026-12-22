@@ -307,15 +307,15 @@ Las respuestas de lámina incluyen `tieneImagen`. La carga masiva recibe solo da
 **Commit sugerido:** `test: completar pruebas de integración`
 
 ### Fase 11: Documentación
-- [ ] `README.md` con:
+- [x] `README.md` con:
   - Requisitos, variables de entorno y cómo levantar MySQL y la API.
   - Cómo ejecutar las pruebas (requiere Docker).
   - Tabla de todos los métodos.
   - Por cada endpoint: URL, parámetros, headers, request, response, códigos y errores.
   - Reglas de negocio y datos de ejemplo en orden de ejecución.
   - Cómo consultar la auditoría.
-- [ ] Colección en `postman/albumes.postman_collection.json` con variables `baseUrl`, `albumId` y `laminaId`, incluida la petición `form-data` para imágenes.
-- [ ] Verificar los ejemplos contra la API en ejecución.
+- [x] Colección en `postman/albumes.postman_collection.json` con variables `baseUrl`, `albumId` y `laminaId`, incluida la petición `form-data` para imágenes.
+- [x] Verificar los ejemplos contra la API en ejecución.
 
 **Commit sugerido:** `docs: documentar api y agregar colección de postman`
 

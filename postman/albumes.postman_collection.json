@@ -1,0 +1,265 @@
+{
+  "info": {
+    "_postman_id": "4e801bc1-20d8-4efb-86a8-99891baf4961",
+    "name": "API REST de Álbumes y Láminas",
+    "description": "Colección de ejemplo para la API local. Crea un álbum, copia su id en albumId y el id de ARG3 en laminaId antes de ejecutar las solicitudes dependientes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Álbumes",
+      "item": [
+        {
+          "name": "Crear álbum",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\":\"Colección de ejemplo\",\"editorial\":\"Editorial de ejemplo\",\"totalLaminas\":3,\"categoria\":\"Fútbol\"}"
+            },
+            "url": "{{baseUrl}}/api/albumes",
+            "description": "Copia el campo id de la respuesta en la variable de colección albumId."
+          }
+        },
+        {
+          "name": "Listar álbumes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/albumes"
+          }
+        },
+        {
+          "name": "Obtener álbum",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/albumes/{{albumId}}"
+          }
+        },
+        {
+          "name": "Actualizar álbum",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\":\"Colección de ejemplo\",\"editorial\":\"Editorial actualizada\",\"totalLaminas\":3,\"categoria\":\"Fútbol\"}"
+            },
+            "url": "{{baseUrl}}/api/albumes/{{albumId}}"
+          }
+        },
+        {
+          "name": "Consultar progreso",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/albumes/{{albumId}}/progreso"
+          }
+        },
+        {
+          "name": "Consultar historial del álbum",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/albumes/{{albumId}}/historial"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Láminas",
+      "item": [
+        {
+          "name": "Crear lámina",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"numero\":\"ARG3\",\"nombre\":\"Balón\",\"rareza\":\"especial\"}"
+            },
+            "url": "{{baseUrl}}/api/albumes/{{albumId}}/laminas",
+            "description": "Copia el campo id de la respuesta en la variable de colección laminaId."
+          }
+        },
+        {
+          "name": "Crear láminas en lote",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"laminas\":[{\"numero\":\"ARG1\",\"nombre\":\"Escudo\",\"obtenida\":true,\"cantidadRepetidas\":1},{\"numero\":\"ARG2\",\"nombre\":\"Portero\"}]}"
+            },
+            "url": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/lote"
+          }
+        },
+        {
+          "name": "Listar láminas del álbum",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/albumes/{{albumId}}/laminas"
+          }
+        },
+        {
+          "name": "Listar láminas faltantes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/faltantes"
+          }
+        },
+        {
+          "name": "Listar láminas repetidas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/repetidas"
+          }
+        },
+        {
+          "name": "Obtener lámina",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/laminas/{{laminaId}}"
+          }
+        },
+        {
+          "name": "Actualizar lámina",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"numero\":\"ARG3\",\"nombre\":\"Balón oficial\",\"rareza\":\"especial\",\"obtenida\":false,\"cantidadRepetidas\":0}"
+            },
+            "url": "{{baseUrl}}/api/laminas/{{laminaId}}"
+          }
+        },
+        {
+          "name": "Actualizar estado de colección",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"obtenida\":true,\"cantidadRepetidas\":2}"
+            },
+            "url": "{{baseUrl}}/api/laminas/{{laminaId}}/coleccion"
+          }
+        },
+        {
+          "name": "Consultar historial de la lámina",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/laminas/{{laminaId}}/historial"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Imágenes",
+      "item": [
+        {
+          "name": "Subir o reemplazar imagen",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "archivo",
+                  "type": "file",
+                  "description": "Selecciona una imagen JPG, PNG o WEBP de hasta 5 MB."
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/laminas/{{laminaId}}/imagen",
+            "description": "Selecciona el archivo local en el campo archivo; no fijes manualmente Content-Type."
+          }
+        },
+        {
+          "name": "Descargar imagen",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "image/jpeg, image/png, image/webp" }],
+            "url": "{{baseUrl}}/api/laminas/{{laminaId}}/imagen"
+          }
+        },
+        {
+          "name": "Eliminar imagen",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/laminas/{{laminaId}}/imagen"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Limpieza",
+      "item": [
+        {
+          "name": "Eliminar lámina",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/laminas/{{laminaId}}"
+          }
+        },
+        {
+          "name": "Eliminar álbum y sus láminas",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/albumes/{{albumId}}"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string",
+      "description": "URL base de la API, sin /api."
+    },
+    {
+      "key": "albumId",
+      "value": "",
+      "type": "string",
+      "description": "Completar con el id devuelto al crear el álbum."
+    },
+    {
+      "key": "laminaId",
+      "value": "",
+      "type": "string",
+      "description": "Completar con el id devuelto al crear ARG3."
+    }
+  ]
+}
