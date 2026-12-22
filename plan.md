@@ -285,8 +285,8 @@ Las respuestas de lámina incluyen `tieneImagen`. La carga masiva recibe solo da
 **Commit sugerido:** `feat(lamina): agregar carga masiva de láminas`
 
 ### Fase 8: Faltantes, repetidas y progreso
-- [ ] Endpoints de faltantes, repetidas y progreso.
-- [ ] Repetidas devuelve la cantidad por lámina y el total.
+- [x] Endpoints de faltantes, repetidas y progreso.
+- [x] Repetidas devuelve la cantidad por lámina y el total.
 
 **Pruebas:** álbum vacío (0 %), parcial y completo (100 %); cálculo de cada contador.
 **Commit sugerido:** `feat(coleccion): agregar faltantes, repetidas y progreso`

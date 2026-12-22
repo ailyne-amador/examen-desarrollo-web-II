@@ -92,6 +92,8 @@ class AlbumControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.mensaje").value("El álbum con id 999999 no existe"))
                 .andExpect(jsonPath("$.path").value("/api/albumes/999999"));
+        mockMvc.perform(get("/api/albumes/999999/progreso"))
+                .andExpect(status().isNotFound());
     }
 
     @Test

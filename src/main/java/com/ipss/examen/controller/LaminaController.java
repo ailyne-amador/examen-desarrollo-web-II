@@ -6,6 +6,7 @@ import com.ipss.examen.dto.request.LaminaColeccionRequest;
 import com.ipss.examen.dto.request.LaminaRequest;
 import com.ipss.examen.dto.request.LoteLaminasRequest;
 import com.ipss.examen.dto.response.LaminaResponse;
+import com.ipss.examen.dto.response.LaminasRepetidasResponse;
 import com.ipss.examen.service.LaminaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +45,16 @@ public class LaminaController {
     @GetMapping("/albumes/{albumId}/laminas")
     public List<LaminaResponse> listarPorAlbum(@PathVariable Long albumId) {
         return laminaService.listarPorAlbum(albumId);
+    }
+
+    @GetMapping("/albumes/{albumId}/laminas/faltantes")
+    public List<LaminaResponse> listarFaltantes(@PathVariable Long albumId) {
+        return laminaService.listarFaltantes(albumId);
+    }
+
+    @GetMapping("/albumes/{albumId}/laminas/repetidas")
+    public LaminasRepetidasResponse listarRepetidas(@PathVariable Long albumId) {
+        return laminaService.listarRepetidas(albumId);
     }
 
     @GetMapping("/laminas/{id}")

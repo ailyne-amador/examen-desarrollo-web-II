@@ -196,6 +196,10 @@ class LaminaControllerTest {
 
         mockMvc.perform(get("/api/albumes/{albumId}/laminas", idInexistente))
                 .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/albumes/{albumId}/laminas/faltantes", idInexistente))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/albumes/{albumId}/laminas/repetidas", idInexistente))
+                .andExpect(status().isNotFound());
         mockMvc.perform(get("/api/laminas/{id}", idInexistente))
                 .andExpect(status().isNotFound());
         mockMvc.perform(put("/api/laminas/{id}", idInexistente)
@@ -363,6 +367,91 @@ class LaminaControllerTest {
                 .andExpect(status().isConflict());
 
         assertEquals(1, laminas.countByAlbum_Id(album.getId()));
+    }
+
+    @Test
+    void listsMissingAndRepeatedLaminas() throws Exception {
+        Album album = crearAlbum("Faltantes y repetidas", 4);
+        crearLamina(album, "ARG1", "No obtenida");
+        laminas.saveAndFlush(Lamina.builder()
+                .album(album)
+                .numero("ARG2")
+                .nombre("Con repetidas")
+                .obtenida(true)
+                .cantidadRepetidas(2)
+                .build());
+        laminas.saveAndFlush(Lamina.builder()
+                .album(album)
+                .numero("ARG3")
+                .nombre("Obtenida sin repetidas")
+                .obtenida(true)
+                .build());
+
+        mockMvc.perform(get("/api/albumes/{albumId}/laminas/faltantes", album.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].numero").value("ARG1"))
+                .andExpect(jsonPath("$[0].obtenida").value(false));
+        mockMvc.perform(get("/api/albumes/{albumId}/laminas/repetidas", album.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.laminas.length()").value(1))
+                .andExpect(jsonPath("$.laminas[0].numero").value("ARG2"))
+                .andExpect(jsonPath("$.laminas[0].cantidadRepetidas").value(2))
+                .andExpect(jsonPath("$.totalRepetidas").value(2));
+    }
+
+    @Test
+    void reportsProgressForEmptyPartialAndCompleteAlbums() throws Exception {
+        Album vacio = crearAlbum("Progreso vacío", 4);
+        mockMvc.perform(get("/api/albumes/{id}/progreso", vacio.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.registradas").value(0))
+                .andExpect(jsonPath("$.obtenidas").value(0))
+                .andExpect(jsonPath("$.faltantes").value(4))
+                .andExpect(jsonPath("$.sinRegistrar").value(4))
+                .andExpect(jsonPath("$.totalRepetidas").value(0))
+                .andExpect(jsonPath("$.porcentaje").value(0));
+
+        Album parcial = crearAlbum("Progreso parcial", 3);
+        laminas.saveAndFlush(Lamina.builder()
+                .album(parcial)
+                .numero("PAR1")
+                .nombre("Obtenida")
+                .obtenida(true)
+                .cantidadRepetidas(2)
+                .build());
+        crearLamina(parcial, "PAR2", "Faltante");
+        mockMvc.perform(get("/api/albumes/{id}/progreso", parcial.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.registradas").value(2))
+                .andExpect(jsonPath("$.obtenidas").value(1))
+                .andExpect(jsonPath("$.faltantes").value(2))
+                .andExpect(jsonPath("$.sinRegistrar").value(1))
+                .andExpect(jsonPath("$.totalRepetidas").value(2))
+                .andExpect(jsonPath("$.porcentaje").value(33.33));
+
+        Album completo = crearAlbum("Progreso completo", 2);
+        laminas.saveAndFlush(Lamina.builder()
+                .album(completo)
+                .numero("COM1")
+                .nombre("Obtenida con repetidas")
+                .obtenida(true)
+                .cantidadRepetidas(1)
+                .build());
+        laminas.saveAndFlush(Lamina.builder()
+                .album(completo)
+                .numero("COM2")
+                .nombre("Obtenida sin repetidas")
+                .obtenida(true)
+                .build());
+        mockMvc.perform(get("/api/albumes/{id}/progreso", completo.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.registradas").value(2))
+                .andExpect(jsonPath("$.obtenidas").value(2))
+                .andExpect(jsonPath("$.faltantes").value(0))
+                .andExpect(jsonPath("$.sinRegistrar").value(0))
+                .andExpect(jsonPath("$.totalRepetidas").value(1))
+                .andExpect(jsonPath("$.porcentaje").value(100));
     }
 
     private Album crearAlbum(String nombre, int totalLaminas) {

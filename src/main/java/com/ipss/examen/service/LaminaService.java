@@ -6,6 +6,7 @@ import com.ipss.examen.dto.request.LaminaColeccionRequest;
 import com.ipss.examen.dto.request.LaminaRequest;
 import com.ipss.examen.dto.request.LoteLaminasRequest;
 import com.ipss.examen.dto.response.LaminaResponse;
+import com.ipss.examen.dto.response.LaminasRepetidasResponse;
 
 public interface LaminaService {
 
@@ -14,6 +15,10 @@ public interface LaminaService {
     List<LaminaResponse> crearLote(Long albumId, LoteLaminasRequest request);
 
     List<LaminaResponse> listarPorAlbum(Long albumId);
+
+    List<LaminaResponse> listarFaltantes(Long albumId);
+
+    LaminasRepetidasResponse listarRepetidas(Long albumId);
 
     LaminaResponse obtenerPorId(Long id);
 

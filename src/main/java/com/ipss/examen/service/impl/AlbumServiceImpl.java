@@ -1,8 +1,11 @@
 package com.ipss.examen.service.impl;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 import com.ipss.examen.dto.request.AlbumRequest;
+import com.ipss.examen.dto.response.AlbumProgresoResponse;
 import com.ipss.examen.dto.response.AlbumResponse;
 import com.ipss.examen.exception.RecursoNoEncontradoException;
 import com.ipss.examen.exception.ReglaNegocioException;
@@ -45,6 +48,22 @@ public class AlbumServiceImpl implements AlbumService {
     @Transactional(readOnly = true)
     public AlbumResponse obtenerPorId(Long id) {
         return albumMapper.toResponse(buscarPorId(id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AlbumProgresoResponse progreso(Long id) {
+        Album album = buscarPorId(id);
+        long registradas = laminaRepository.countByAlbum_Id(id);
+        long obtenidas = laminaRepository.countByAlbum_IdAndObtenidaTrue(id);
+        long totalLaminas = album.getTotalLaminas();
+        long totalRepetidas = laminaRepository.sumCantidadRepetidasByAlbum_Id(id).orElse(0L);
+        BigDecimal porcentaje = BigDecimal.valueOf(obtenidas)
+                .multiply(BigDecimal.valueOf(100))
+                .divide(BigDecimal.valueOf(totalLaminas), 2, RoundingMode.HALF_UP);
+        return new AlbumProgresoResponse(
+                registradas, obtenidas, totalLaminas - obtenidas, totalLaminas - registradas,
+                totalRepetidas, porcentaje);
     }
 
     @Override

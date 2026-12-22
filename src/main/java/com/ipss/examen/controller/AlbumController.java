@@ -3,6 +3,7 @@ package com.ipss.examen.controller;
 import java.util.List;
 
 import com.ipss.examen.dto.request.AlbumRequest;
+import com.ipss.examen.dto.response.AlbumProgresoResponse;
 import com.ipss.examen.dto.response.AlbumResponse;
 import com.ipss.examen.service.AlbumService;
 import jakarta.validation.Valid;
@@ -39,6 +40,11 @@ public class AlbumController {
     @GetMapping("/{id}")
     public AlbumResponse obtenerPorId(@PathVariable Long id) {
         return albumService.obtenerPorId(id);
+    }
+
+    @GetMapping("/{id}/progreso")
+    public AlbumProgresoResponse progreso(@PathVariable Long id) {
+        return albumService.progreso(id);
     }
 
     @PutMapping("/{id}")

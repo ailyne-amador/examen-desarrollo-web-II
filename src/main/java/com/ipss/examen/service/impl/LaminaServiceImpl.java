@@ -9,6 +9,7 @@ import com.ipss.examen.dto.request.LaminaColeccionRequest;
 import com.ipss.examen.dto.request.LaminaRequest;
 import com.ipss.examen.dto.request.LoteLaminasRequest;
 import com.ipss.examen.dto.response.LaminaResponse;
+import com.ipss.examen.dto.response.LaminasRepetidasResponse;
 import com.ipss.examen.exception.RecursoNoEncontradoException;
 import com.ipss.examen.exception.ReglaNegocioException;
 import com.ipss.examen.mapper.LaminaMapper;
@@ -74,15 +75,24 @@ public class LaminaServiceImpl implements LaminaService {
     @Override
     @Transactional(readOnly = true)
     public List<LaminaResponse> listarPorAlbum(Long albumId) {
-        if (!albumRepository.existsById(albumId)) {
-            throw new RecursoNoEncontradoException("El álbum con id " + albumId + " no existe");
-        }
-        List<Lamina> laminasDelAlbum = laminaRepository.findAllByAlbum_Id(albumId);
-        Set<Long> conImagen = new HashSet<>(
-                laminaImagenRepository.findLaminaIdsWithImagesByAlbumId(albumId));
-        return laminasDelAlbum.stream()
-                .map(lamina -> laminaMapper.toResponse(lamina, conImagen.contains(lamina.getId())))
-                .toList();
+        validarAlbumExiste(albumId);
+        return mapearRespuestas(albumId, laminaRepository.findAllByAlbum_Id(albumId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<LaminaResponse> listarFaltantes(Long albumId) {
+        validarAlbumExiste(albumId);
+        return mapearRespuestas(albumId, laminaRepository.findAllByAlbum_IdAndObtenidaFalse(albumId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public LaminasRepetidasResponse listarRepetidas(Long albumId) {
+        validarAlbumExiste(albumId);
+        List<Lamina> repetidas = laminaRepository.findAllByAlbum_IdAndCantidadRepetidasGreaterThan(albumId, 0);
+        long totalRepetidas = repetidas.stream().mapToLong(Lamina::getCantidadRepetidas).sum();
+        return new LaminasRepetidasResponse(mapearRespuestas(albumId, repetidas), totalRepetidas);
     }
 
     @Override
@@ -117,6 +127,20 @@ public class LaminaServiceImpl implements LaminaService {
             laminaImagenRepository.flush();
         });
         laminaRepository.delete(lamina);
+    }
+
+    private void validarAlbumExiste(Long albumId) {
+        if (!albumRepository.existsById(albumId)) {
+            throw new RecursoNoEncontradoException("El álbum con id " + albumId + " no existe");
+        }
+    }
+
+    private List<LaminaResponse> mapearRespuestas(Long albumId, List<Lamina> laminas) {
+        Set<Long> conImagen = new HashSet<>(
+                laminaImagenRepository.findLaminaIdsWithImagesByAlbumId(albumId));
+        return laminas.stream()
+                .map(lamina -> laminaMapper.toResponse(lamina, conImagen.contains(lamina.getId())))
+                .toList();
     }
 
     private void validarNumeroDisponible(Long albumId, String numero, Long laminaId) {
