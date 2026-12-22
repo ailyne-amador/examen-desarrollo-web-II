@@ -5,8 +5,11 @@ import java.util.List;
 import com.ipss.examen.dto.request.LaminaColeccionRequest;
 import com.ipss.examen.dto.request.LaminaRequest;
 import com.ipss.examen.dto.request.LoteLaminasRequest;
+import com.ipss.examen.dto.response.HistorialResponse;
+import com.ipss.examen.dto.response.LaminaHistorialDatosResponse;
 import com.ipss.examen.dto.response.LaminaResponse;
 import com.ipss.examen.dto.response.LaminasRepetidasResponse;
+import com.ipss.examen.service.HistorialService;
 import com.ipss.examen.service.LaminaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class LaminaController {
 
     private final LaminaService laminaService;
+    private final HistorialService historialService;
 
     @PostMapping("/albumes/{albumId}/laminas")
     @ResponseStatus(HttpStatus.CREATED)
@@ -60,6 +64,11 @@ public class LaminaController {
     @GetMapping("/laminas/{id}")
     public LaminaResponse obtenerPorId(@PathVariable Long id) {
         return laminaService.obtenerPorId(id);
+    }
+
+    @GetMapping("/laminas/{id}/historial")
+    public List<HistorialResponse<LaminaHistorialDatosResponse>> historial(@PathVariable Long id) {
+        return historialService.historialLamina(id);
     }
 
     @PutMapping("/laminas/{id}")

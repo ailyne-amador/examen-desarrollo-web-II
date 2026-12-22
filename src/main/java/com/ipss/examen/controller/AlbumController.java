@@ -5,7 +5,9 @@ import java.util.List;
 import com.ipss.examen.dto.request.AlbumRequest;
 import com.ipss.examen.dto.response.AlbumProgresoResponse;
 import com.ipss.examen.dto.response.AlbumResponse;
+import com.ipss.examen.dto.response.HistorialResponse;
 import com.ipss.examen.service.AlbumService;
+import com.ipss.examen.service.HistorialService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -25,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AlbumController {
 
     private final AlbumService albumService;
+    private final HistorialService historialService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -45,6 +48,11 @@ public class AlbumController {
     @GetMapping("/{id}/progreso")
     public AlbumProgresoResponse progreso(@PathVariable Long id) {
         return albumService.progreso(id);
+    }
+
+    @GetMapping("/{id}/historial")
+    public List<HistorialResponse<AlbumResponse>> historial(@PathVariable Long id) {
+        return historialService.historialAlbum(id);
     }
 
     @PutMapping("/{id}")

@@ -292,9 +292,9 @@ Las respuestas de lámina incluyen `tieneImagen`. La carga masiva recibe solo da
 **Commit sugerido:** `feat(coleccion): agregar faltantes, repetidas y progreso`
 
 ### Fase 9: Historial de auditoría
-- [ ] Endpoints de historial usando `AuditReader`, desde la capa service.
-- [ ] Cada entrada muestra: revisión, fecha, tipo de cambio y datos en ese momento.
-- [ ] Debe funcionar aunque el registro haya sido eliminado; 404 solo si nunca existió.
+- [x] Endpoints de historial usando `AuditReader`, desde la capa service.
+- [x] Cada entrada muestra: revisión, fecha, tipo de cambio y datos en ese momento.
+- [x] Debe funcionar aunque el registro haya sido eliminado; 404 solo si nunca existió.
 
 **Pruebas:** crear, actualizar y borrar, y verificar las 3 revisiones.
 **Commit sugerido:** `feat(auditoria): exponer historial de cambios`

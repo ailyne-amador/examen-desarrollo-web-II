@@ -2,6 +2,7 @@ package com.ipss.examen.mapper;
 
 import com.ipss.examen.dto.request.LaminaColeccionRequest;
 import com.ipss.examen.dto.request.LaminaRequest;
+import com.ipss.examen.dto.response.LaminaHistorialDatosResponse;
 import com.ipss.examen.dto.response.LaminaResponse;
 import com.ipss.examen.model.Album;
 import com.ipss.examen.model.Lamina;
@@ -47,4 +48,18 @@ public class LaminaMapper {
                 lamina.getCreatedAt(),
                 lamina.getUpdatedAt());
     }
+
+    public LaminaHistorialDatosResponse toHistorialDatos(Lamina lamina) {
+        return new LaminaHistorialDatosResponse(
+                lamina.getId(),
+                lamina.getAlbum().getId(),
+                lamina.getNumero(),
+                lamina.getNombre(),
+                lamina.getRareza(),
+                lamina.isObtenida(),
+                lamina.getCantidadRepetidas(),
+                lamina.getCreatedAt(),
+                lamina.getUpdatedAt());
+    }
+
 }
